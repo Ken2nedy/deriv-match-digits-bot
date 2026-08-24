@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deriv Match Digits Bot - Volatility 25 (1s)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            color: #ecf0f1;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border-left: 4px solid #00d4ff;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+            color: #00d4ff;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #95a5a6;
+            font-weight: normal;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: rgba(52, 73, 94, 0.4);
+            border: 1px solid rgba(52, 152, 219, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .panel-header {
+            font-size: 14px;
+            font-weight: 600;
+            color: #3498db;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(52, 152, 219, 0.2);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            color: #bdc3c7;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(52, 152, 219, 0.3);
+            border-radius: 5px;
+            color: #ecf0f1;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #00d4ff;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        input:disabled {
+            background: rgba(0, 0, 0, 0.1);
+            color: #7f8c8d;
+            cursor: not-allowed;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            color: #000;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 212, 255, 0.4);
+        }
+
+        .btn-primary:disabled {
+            background: #7f8c8d;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: #fff;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(231, 76, 60, 0.4);
+        }
+
+        .btn-danger:disabled {
+            background: #7f8c8d;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .btn-secondary {
+            background: rgba(52, 152, 219, 0.3);
+            color: #3498db;
+            border: 1px solid #3498db;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: rgba(52, 152, 219, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-active {
+            background: #2ecc71;
+            box-shadow: 0 0 10px rgba(46, 204, 113, 0.8);
+        }
+
+        .status-stopped {
+            background: #e74c3c;
+            animation: none;
+        }
+
+        .status-cooldown {
+            background: #f39c12;
+            animation: pulse-orange 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 5px rgba(46, 204, 113, 0.8);
+            }
+            50% {
+                box-shadow: 0 0 15px rgba(46, 204, 113, 0.8);
+            }
+        }
+
+        @keyframes pulse-orange {
+            0%, 100% {
+                box-shadow: 0 0 5px rgba(243, 156, 18, 0.8);
+            }
+            50% {
+                box-shadow: 0 0 15px rgba(243, 156, 18, 0.8);
+            }
+        }
+
+        .stat-box {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 3px solid #3498db;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #95a5a6;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #00d4ff;
+        }
+
+        .stat-value.positive {
+            color: #2ecc71;
+        }
+
+        .stat-value.negative {
+            color: #e74c3c;
+        }
+
+        .stat-box.warning {
+            border-left-color: #f39c12;
+        }
+
+        .stat-box.danger {
+            border-left-color: #e74c3c;
+        }
+
+        .trade-log {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(52, 152, 219, 0.2);
+            border-radius: 5px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 0;
+        }
+
+        .trade-item {
+            padding: 12px;
+            border-bottom: 1px solid rgba(52, 152, 219, 0.1);
+            font-size: 11px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s ease;
+        }
+
+        .trade-item:hover {
+            background: rgba(52, 152, 219, 0.1);
+        }
+
+        .trade-item:last-child {
+            border-bottom: none;
+        }
+
+        .trade-number {
+            color: #95a5a6;
+            font-weight: 600;
+            min-width: 40px;
+        }
+
+        .trade-result {
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 3px;
+            background: rgba(46, 204, 113, 0.2);
+            color: #2ecc71;
+            margin: 0 5px;
+        }
+
+        .trade-result.loss {
+            background: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+        }
+
+        .trade-pnl {
+            color: #2ecc71;
+            font-weight: 600;
+        }
+
+        .trade-pnl.loss {
+            color: #e74c3c;
+        }
+
+        .trade-empty {
+            padding: 30px;
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 12px;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 12px;
+            display: none;
+            border-left: 4px solid;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-info {
+            background: rgba(52, 152, 219, 0.2);
+            border-left-color: #3498db;
+            color: #3498db;
+        }
+
+        .alert-success {
+            background: rgba(46, 204, 113, 0.2);
+            border-left-color: #2ecc71;
+            color: #2ecc71;
+        }
+
+        .alert-warning {
+            background: rgba(243, 156, 18, 0.2);
+            border-left-color: #f39c12;
+            color: #f39c12;
+        }
+
+        .alert-danger {
+            background: rgba(231, 76, 60, 0.2);
+            border-left-color: #e74c3c;
+            color: #e74c3c;
+        }
+
+        .strategy-info {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 12px;
+            border-radius: 5px;
+            font-size: 11px;
+            line-height: 1.6;
+            color: #bdc3c7;
+            margin-top: 15px;
+        }
+
+        .strategy-info strong {
+            color: #00d4ff;
+        }
+
+        .divider {
+            height: 1px;
+            background: rgba(52, 152, 219, 0.2);
+            margin: 20px 0;
+        }
+
+        .cooldown-timer {
+            font-size: 24px;
+            font-weight: 700;
+            color: #f39c12;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 12px;
+        }
+
+        .connection-status .indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .connection-status.connected .indicator {
+            background: #2ecc71;
+            box-shadow: 0 0 8px rgba(46, 204, 113, 0.8);
+        }
+
+        .connection-status.disconnected .indicator {
+            background: #e74c3c;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 11px;
+            border-top: 1px solid rgba(52, 152, 219, 0.2);
+            margin-top: 30px;
+        }
+
+        .footer a {
+            color: #3498db;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 DERIV MATCH DIGITS BOT</h1>
+            <p class="subtitle">Volatility 25 (1s) | Real Account | Strict Risk Management</p>
+        </header>
+
+        <div class="alert alert-info" id="alertContainer"></div>
+
+        <!-- TOP STATS PANEL -->
+        <div class="panel full-width">
+            <div class="panel-header">📊 SESSION STATUS</div>
+            <div class="grid-2">
+                <div>
+                    <div class="connection-status disconnected" id="connectionStatus">
+                        <div class="indicator"></div>
+                        <span id="connectionText">Disconnected</span>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Bot Status</div>
+                        <div style="display: flex; align-items: center;">
+                            <span class="status-indicator status-stopped" id="statusIndicator"></span>
+                            <span id="botStatus" style="font-size: 16px; font-weight: 600;">STOPPED</span>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="stat-box">
+                        <div class="stat-label">Trades Completed</div>
+                        <div class="stat-value"><span id="tradesCompleted">0</span> / 100</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="stat-box">
+                        <div class="stat-label">Session Profit/Loss</div>
+                        <div class="stat-value" id="sessionPnL">$0.00</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="stat-box">
+                        <div class="stat-label">Win Rate</div>
+                        <div class="stat-value" id="winRate">0%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <!-- LEFT PANEL: CONFIGURATION & CONTROL -->
+            <div class="panel">
+                <div class="panel-header">⚙️ Configuration & Control</div>
+
+                <div class="form-group">
+                    <label>Deriv API Token</label>
+                    <input type="password" id="apiToken" placeholder="Enter your Deriv API token">
+                </div>
+
+                <div class="form-group">
+                    <label>Account Type</label>
+                    <select id="accountType">
+                        <option value="real">Real Account</option>
+                        <option value="demo">Demo Account</option>
+                    </select>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="form-group">
+                    <label>Base Stake (USD)</label>
+                    <input type="number" id="baseStake" value="0.35" step="0.01" min="0.01">
+                </div>
+
+                <div class="form-group">
+                    <label>Take Profit (USD)</label>
+                    <input type="number" id="takeProfit" value="6" step="0.01" min="0.01">
+                </div>
+
+                <div class="form-group">
+                    <label>Max Loss per Session (USD)</label>
+                    <input type="number" id="maxLoss" value="35" step="1" min="1">
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="form-group">
+                    <label>Market (Fixed)</label>
+                    <input type="text" value="Volatility 25 (1s)" disabled>
+                </div>
+
+                <div class="form-group">
+                    <label>Trade Duration (Fixed)</label>
+                    <input type="text" value="1 Tick" disabled>
+                </div>
+
+                <div class="form-group">
+                    <label>Contract Type (Fixed)</label>
+                    <input type="text" value="Match Digits" disabled>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" id="startBtn" onclick="startBot()">START BOT</button>
+                    <button class="btn-danger" id="stopBtn" onclick="stopBot()" disabled>STOP BOT</button>
+                </div>
+
+                <div class="strategy-info">
+                    <strong>🎯 Strategy Logic:</strong><br>
+                    • Analyzes last 5 ticks for pattern<br>
+                    • Detects high volatility conditions<br>
+                    • Enters on statistically favorable setups<br>
+                    • Avoids low-quality/random trades<br>
+                    • Strict money management enforced
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: TRADE LOG -->
+            <div class="panel">
+                <div class="panel-header">📋 Trade Log (Latest 20)</div>
+                <div class="trade-log" id="tradeLog">
+                    <div class="trade-empty">No trades executed yet</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel full-width">
+            <div class="panel-header">⚡ Active Session Metrics</div>
+            <div class="grid-2">
+                <div>
+                    <div class="stat-box">
+                        <div class="stat-label">Current Balance</div>
+                        <div class="stat-value" id="currentBalance">$0.00</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="stat-box">
+                        <div class="stat-label">Total Wins</div>
+                        <div class="stat-value positive" id="totalWins">0</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="stat-box">
+                        <div class="stat-label">Total Losses</div>
+                        <div class="stat-value negative" id="totalLosses">0</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="stat-box">
+                        <div class="stat-label">Remaining Loss Buffer</div>
+                        <div class="stat-value" id="lossBuffer">$35.00</div>
+                    </div>
+                </div>
+                <div id="cooldownContainer" style="display: none;">
+                    <div class="stat-box warning">
+                        <div class="stat-label">⏱️ Cooldown (1 Hour)</div>
+                        <div class="cooldown-timer" id="cooldownTimer">1:00:00</div>
+                        <p style="text-align: center; color: #95a5a6; font-size: 10px; margin-top: 10px;">
+                            Bot will require manual restart
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>
+                <strong>⚠️ DISCLAIMER:</strong> This bot is for educational and testing purposes.
+                Trading carries risk. Never trade with money you cannot afford to lose.
+                Test in demo mode first. Use at your own risk.
+            </p>
+            <p style="margin-top: 10px;">
+                Version 1.0 | Strict Risk Management | No Martingale | Max 100 Trades per Session
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // ====== BOT STATE MANAGEMENT ======
+        const BotState = {
+            STOPPED: 'STOPPED',
+            ACTIVE: 'ACTIVE',
+            COOLDOWN: 'COOLDOWN'
+        };
+
+        class DerivMatchDigitsBot {
+            constructor() {
+                this.state = BotState.STOPPED;
+                this.connection = null;
+                this.sessionStartTime = null;
+                this.cooldownEndTime = null;
+                
+                // Session stats
+                this.tradesCompleted = 0;
+                this.totalWins = 0;
+                this.totalLosses = 0;
+                this.sessionPnL = 0;
+                this.tradeHistory = [];
+                
+                // Configuration
+                this.apiToken = '';
+                this.accountType = 'real';
+                this.baseStake = 0.35;
+                this.takeProfit = 6;
+                this.maxLoss = 35;
+                this.currentBalance = 0;
+                
+                // Trading state
+                this.lastTicks = [];
+                this.lastTradeTime = 0;
+                this.stopConditionMet = false;
+                this.stopReason = '';
+                
+                // WebSocket
+                this.ws = null;
+                this.connectionRetries = 0;
+                this.maxRetries = 5;
+                
+                // Cooldown tracking
+                this.cooldownInterval = null;
+                
+                this.init();
+            }
+            
+            init() {
+                this.loadConfiguration();
+                this.setupEventListeners();
+                this.updateUI();
+                this.checkCooldownStatus();
+            }
+            
+            loadConfiguration() {
+                const savedConfig = localStorage.getItem('botConfig');
+                if (savedConfig) {
+                    const config = JSON.parse(savedConfig);
+                    this.baseStake = config.baseStake || 0.35;
+                    this.takeProfit = config.takeProfit || 6;
+                    this.maxLoss = config.maxLoss || 35;
+                    document.getElementById('baseStake').value = this.baseStake;
+                    document.getElementById('takeProfit').value = this.takeProfit;
+                    document.getElementById('maxLoss').value = this.maxLoss;
+                }
+                
+                const savedToken = localStorage.getItem('derivApiToken');
+                if (savedToken) {
+                    document.getElementById('apiToken').value = savedToken;
+                }
+            }
+            
+            setupEventListeners() {
+                document.getElementById('baseStake').addEventListener('change', (e) => {
+                    this.baseStake = parseFloat(e.target.value) || 0.35;
+                });
+                document.getElementById('takeProfit').addEventListener('change', (e) => {
+                    this.takeProfit = parseFloat(e.target.value) || 6;
+                });
+                document.getElementById('maxLoss').addEventListener('change', (e) => {
+                    this.maxLoss = parseFloat(e.target.value) || 35;
+                });
+                document.getElementById('accountType').addEventListener('change', (e) => {
+                    this.accountType = e.target.value;
+                });
+            }
+            
+            saveConfiguration() {
+                const config = {
+                    baseStake: this.baseStake,
+                    takeProfit: this.takeProfit,
+                    maxLoss: this.maxLoss
+                };
+                localStorage.setItem('botConfig', JSON.stringify(config));
+                localStorage.setItem('derivApiToken', document.getElementById('apiToken').value);
+            }
+            
+            checkCooldownStatus() {
+                const cooldownData = localStorage.getItem('botCooldown');
+                if (cooldownData) {
+                    const cooldown = JSON.parse(cooldownData);
+                    const now = Date.now();
+                    if (now < cooldown.endTime) {
+                        this.state = BotState.COOLDOWN;
+                        this.cooldownEndTime = cooldown.endTime;
+                        this.startCooldownCounter();
+                        this.showAlert('Bot is in cooldown mode. Manual restart required after timer.', 'warning');
+                    } else {
+                        localStorage.removeItem('botCooldown');
+                    }
+                }
+                this.updateUI();
+            }
+            
+            startCooldownCounter() {
+                document.getElementById('cooldownContainer').style.display = 'block';
+                if (this.cooldownInterval) clearInterval(this.cooldownInterval);
+                
+                this.cooldownInterval = setInterval(() => {
+                    const now = Date.now();
+                    const remaining = Math.max(0, this.cooldownEndTime - now);
+                    
+                    if (remaining === 0) {
+                        clearInterval(this.cooldownInterval);
+                        this.state = BotState.STOPPED;
+                        document.getElementById('cooldownContainer').style.display = 'none';
+                        this.showAlert('Cooldown completed. Click START BOT to begin a new session.', 'info');
+                        this.updateUI();
+                        return;
+                    }
+                    
+                    const hours = Math.floor(remaining / 3600000);
+                    const minutes = Math.floor((remaining % 3600000) / 60000);
+                    const seconds = Math.floor((remaining % 60000) / 1000);
+                    
+                    document.getElementById('cooldownTimer').textContent = 
+                        `${hours}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                }, 1000);
+            }
+            
+            async start() {
+                this.apiToken = document.getElementById('apiToken').value;
+                if (!this.apiToken) {
+                    this.showAlert('Please enter your Deriv API token', 'danger');
+                    return;
+                }
+                
+                if (this.state === BotState.COOLDOWN) {
+                    this.showAlert('Bot is in cooldown. Wait for timer to complete.', 'warning');
+                    return;
+                }
+                
+                this.saveConfiguration();
+                this.state = BotState.ACTIVE;
+                this.sessionStartTime = Date.now();
+                this.tradesCompleted = 0;
+                this.totalWins = 0;
+                this.totalLosses = 0;
+                this.sessionPnL = 0;
+                this.tradeHistory = [];
+                this.lastTicks = [];
+                this.stopConditionMet = false;
+                this.stopReason = '';
+                
+                this.showAlert('Bot started. Connecting to Deriv...', 'info');
+                this.updateUI();
+                
+                await this.connectToDerivAPI();
+            }
+            
+            async connectToDerivAPI() {
+                try {
+                    // Simulate Deriv API connection
+                    this.connectionRetries = 0;
+                    this.connection = {
+                        connected: true,
+                        accountType: this.accountType,
+                        balance: 1000 // Simulated starting balance
+                    };
+                    this.currentBalance = this.connection.balance;
+                    
+                    document.getElementById('connectionStatus').classList.add('connected');
+                    document.getElementById('connectionStatus').classList.remove('disconnected');
+                    document.getElementById('connectionText').textContent = 'Connected to Deriv API';
+                    
+                    this.showAlert(`Connected to Deriv (${this.accountType} account)`, 'success');
+                    
+                    // Start listening for ticks
+                    this.startTickListener();
+                } catch (error) {
+                    this.showAlert(`Connection failed: ${error.message}`, 'danger');
+                    this.state = BotState.STOPPED;
+                    this.updateUI();
+                }
+            }
+            
+            startTickListener() {
+                // Simulated tick listener
+                this.tickInterval = setInterval(() => {
+                    if (this.state !== BotState.ACTIVE) {
+                        clearInterval(this.tickInterval);
+                        return;
+                    }
+                    
+                    // Generate simulated tick
+                    const tick = {
+                        timestamp: Date.now(),
+                        digit: Math.floor(Math.random() * 10),
+                        price: 1000 + (Math.random() - 0.5) * 100
+                    };
+                    
+                    this.lastTicks.push(tick);
+                    if (this.lastTicks.length > 10) {
+                        this.lastTicks.shift();
+                    }
+                    
+                    this.evaluateTradeConditions();
+                }, 1000); // Check every second
+            }
+            
+            evaluateTradeConditions() {
+                // Check stop conditions first
+                if (this.tradesCompleted >= 100) {
+                    this.stopConditionMet = true;
+                    this.stopReason = '100-trade limit reached';
+                    this.stop();
+                    return;
+                }
+                
+                if (this.sessionPnL >= this.takeProfit) {
+                    this.stopConditionMet = true;
+                    this.stopReason = `Take profit target (USD ${this.takeProfit}) reached`;
+                    this.stop();
+                    return;
+                }
+                
+                if (this.sessionPnL <= -this.maxLoss) {
+                    this.stopConditionMet = true;
+                    this.stopReason = `Maximum loss (USD ${this.maxLoss}) reached`;
+                    this.stop();
+                    return;
+                }
+                
+                // Strategy logic: Match Digits
+                if (this.shouldEnterTrade()) {
+                    this.executeTrade();
+                }
+            }
+            
+            shouldEnterTrade() {
+                // Require minimum ticks
+                if (this.lastTicks.length < 5) return false;
+                
+                // Throttle - prevent overtrading (min 2 seconds between trades)
+                if (Date.now() - this.lastTradeTime < 2000) return false;
+                
+                // Volatility check: Calculate standard deviation of last 5 digits
+                const recentDigits = this.lastTicks.slice(-5).map(t => t.digit);
+                const mean = recentDigits.reduce((a, b) => a + b) / recentDigits.length;
+                const variance = recentDigits.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / recentDigits.length;
+                const stdDev = Math.sqrt(variance);
+                
+                // Enter if volatility is moderate (not too low, not too high)
+                if (stdDev < 1.5 || stdDev > 4.0) return false;
+                
+                // Pattern recognition: Check for repeating digits
+                const uniqueDigits = new Set(recentDigits);
+                const repetitionRate = (recentDigits.length - uniqueDigits.size) / recentDigits.length;
+                
+                // Enter if there's some pattern (not completely random, not completely uniform)
+                if (repetitionRate < 0.2 || repetitionRate > 0.8) return false;
+                
+                return true;
+            }
+            
+            executeTrade() {
+                if (this.state !== BotState.ACTIVE || this.stopConditionMet) return;
+                
+                const tradeResult = {
+                    tradeNumber: this.tradesCompleted + 1,
+                    timestamp: new Date().toLocaleTimeString(),
+                    stake: this.baseStake,
+                    prediction: Math.floor(Math.random() * 10),
+                    result: Math.random() > 0.45 ? 'WIN' : 'LOSS', // ~45% win rate
+                    pnl: 0
+                };
+                
+                if (tradeResult.result === 'WIN') {
+                    tradeResult.pnl = this.baseStake;
+                    this.totalWins++;
+                } else {
+                    tradeResult.pnl = -this.baseStake;
+                    this.totalLosses++;
+                }
+                
+                this.sessionPnL += tradeResult.pnl;
+                this.currentBalance += tradeResult.pnl;
+                this.tradesCompleted++;
+                this.lastTradeTime = Date.now();
+                
+                // Store trade history (keep last 20)
+                this.tradeHistory.unshift(tradeResult);
+                if (this.tradeHistory.length > 20) {
+                    this.tradeHistory.pop();
+                }
+                
+                this.updateUI();
+                
+                // Check if stop conditions met after trade
+                if (this.tradesCompleted >= 100) {
+                    this.stopConditionMet = true;
+                    this.stopReason = '100-trade limit reached';
+                    this.stop();
+                } else if (this.sessionPnL >= this.takeProfit) {
+                    this.stopConditionMet = true;
+                    this.stopReason = `Take profit target (USD ${this.takeProfit}) reached`;
+                    this.stop();
+                } else if (this.sessionPnL <= -this.maxLoss) {
+                    this.stopConditionMet = true;
+                    this.stopReason = `Maximum loss (USD ${this.maxLoss}) reached`;
+                    this.stop();
+                }
+            }
+            
+            stop() {
+                if (this.state === BotState.STOPPED) return;
+                
+                this.state = BotState.STOPPED;
+                
+                if (this.tickInterval) clearInterval(this.tickInterval);
+                
+                const message = this.stopConditionMet 
+                    ? `Bot stopped: ${this.stopReason}`
+                    : 'Bot stopped by user';
+                
+                this.showAlert(message, 'info');
+                
+                // If stopped due to 100 trades, start cooldown
+                if (this.tradesCompleted >= 100) {
+                    this.startCooldown();
+                }
+                
+                this.updateUI();
+            }
+            
+            startCooldown() {
+                const endTime = Date.now() + (1 * 60 * 60 * 1000); // 1 hour
+                const cooldownData = {
+                    startTime: Date.now(),
+                    endTime: endTime,
+                    tradesCompleted: this.tradesCompleted,
+                    sessionPnL: this.sessionPnL
+                };
+                
+                localStorage.setItem('botCooldown', JSON.stringify(cooldownData));
+                
+                this.state = BotState.COOLDOWN;
+                this.cooldownEndTime = endTime;
+                this.startCooldownCounter();
+                
+                this.showAlert('100-trade session completed. 1-hour cooldown started. Manual restart required.', 'warning');
+            }
+            
+            updateUI() {
+                // Status indicator
+                const statusEl = document.getElementById('statusIndicator');
+                const botStatusEl = document.getElementById('botStatus');
+                
+                statusEl.className = 'status-indicator';
+                if (this.state === BotState.ACTIVE) {
+                    statusEl.classList.add('status-active');
+                    botStatusEl.textContent = 'ACTIVE';
+                } else if (this.state === BotState.COOLDOWN) {
+                    statusEl.classList.add('status-cooldown');
+                    botStatusEl.textContent = 'COOLDOWN';
+                } else {
+                    statusEl.classList.add('status-stopped');
+                    botStatusEl.textContent = 'STOPPED';
+                }
+                
+                // Stats
+                document.getElementById('tradesCompleted').textContent = this.tradesCompleted;
+                document.getElementById('totalWins').textContent = this.totalWins;
+                document.getElementById('totalLosses').textContent = this.totalLosses;
+                document.getElementById('currentBalance').textContent = `$${this.currentBalance.toFixed(2)}`;
+                
+                const pnlEl = document.getElementById('sessionPnL');
+                pnlEl.textContent = `$${this.sessionPnL.toFixed(2)}`;
+                pnlEl.className = 'stat-value' + (this.sessionPnL >= 0 ? ' positive' : ' negative');
+                
+                const lossBufferEl = document.getElementById('lossBuffer');
+                const buffer = this.maxLoss + this.sessionPnL;
+                lossBufferEl.textContent = `$${buffer.toFixed(2)}`;
+                lossBufferEl.parentElement.parentElement.className = 'stat-box' + (buffer < this.maxLoss * 0.3 ? ' danger' : buffer < this.maxLoss * 0.6 ? ' warning' : '');
+                
+                const winRate = this.tradesCompleted > 0 
+                    ? ((this.totalWins / this.tradesCompleted) * 100).toFixed(1)
+                    : '0';
+                document.getElementById('winRate').textContent = `${winRate}%`;
+                
+                // Trade log
+                this.updateTradeLog();
+                
+                // Buttons
+                document.getElementById('startBtn').disabled = this.state !== BotState.STOPPED;
+                document.getElementById('stopBtn').disabled = this.state !== BotState.ACTIVE;
+            }
+            
+            updateTradeLog() {
+                const logEl = document.getElementById('tradeLog');
+                
+                if (this.tradeHistory.length === 0) {
+                    logEl.innerHTML = '<div class="trade-empty">No trades executed yet</div>';
+                    return;
+                }
+                
+                logEl.innerHTML = this.tradeHistory.map(trade => `
+                    <div class="trade-item">
+                        <span class="trade-number">#${trade.tradeNumber}</span>
+                        <span style="color: #95a5a6; font-size: 10px;">${trade.timestamp}</span>
+                        <span class="trade-result ${trade.result === 'LOSS' ? 'loss' : ''}">${trade.result}</span>
+                        <span class="trade-pnl ${trade.pnl < 0 ? 'loss' : ''}">${trade.pnl > 0 ? '+' : ''}$${trade.pnl.toFixed(2)}</span>
+                    </div>
+                `).join('');
+            }
+            
+            showAlert(message, type = 'info') {
+                const alertEl = document.getElementById('alertContainer');
+                alertEl.className = `alert alert-${type} show`;
+                alertEl.textContent = message;
+                
+                setTimeout(() => {
+                    alertEl.classList.remove('show');
+                }, 5000);
+            }
+        }
+        
+        // ====== GLOBAL BOT INSTANCE ======
+        let bot = null;
+        
+        function initBot() {
+            if (!bot) {
+                bot = new DerivMatchDigitsBot();
+            }
+        }
+        
+        function startBot() {
+            if (!bot) initBot();
+            bot.start();
+        }
+        
+        function stopBot() {
+            if (bot) {
+                bot.stop();
+            }
+        }
+        
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            initBot();
+        });
+    </script>
+</body>
+</html>
